@@ -56,6 +56,12 @@ Check 'hermes.localtest.me (hermes-audiobooks-api)' {
 
 Check 'hera.localtest.me (hera-wedding-portal)' { (HttpCode 'http://hera.localtest.me/readyz') -eq '200' }
 
+Check 'hera backup from the last 48 hours (scripts\register-backup.ps1)' {
+    $task = Get-ScheduledTask 'olympus-backup-hera' -ErrorAction Stop
+    $folder = [regex]::Match($task.Actions[0].Arguments, '-Destination "([^"]+)"').Groups[1].Value
+    Get-ChildItem "$folder\hera\hera-*.dump" | Where-Object LastWriteTime -gt (Get-Date).AddHours(-48)
+}
+
 Write-Host "`n-- Web UIs (through Traefik)"
 Check 'hello.localtest.me (lesson 1, optional)' { (HttpCode 'http://hello.localtest.me') -in '200', '404' }
 Check 'traefik.localtest.me/dashboard/' { (HttpCode 'http://traefik.localtest.me/dashboard/') -eq '200' }

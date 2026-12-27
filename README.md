@@ -42,7 +42,8 @@ powershell -ExecutionPolicy Bypass -File scripts\backup-db.ps1 -Database hera
 ```
 
 Backups go to `D:\backups\olympus\<database>`; the newest 30 are kept and results are written to `backup.log` there.
-`scripts\register-backup.ps1` schedules this daily at 21:00 for `hera`. Use `-Destination` with a synced folder to
+`scripts\register-backup.ps1` schedules a daily backup of `hera`: it is tried every hour until that day's backup exists,
+and after two days without one a message appears on screen. Use `-Destination` with a synced folder to
 also survive losing this PC. The files are not encrypted, so choose a folder only you can read.
 
 Try a backup without touching live data (it goes into the database `hera_restore_test`):
@@ -57,4 +58,5 @@ Replace the live data. The app stops for a moment, and the previous data is kept
 powershell -ExecutionPolicy Bypass -File scripts\restore-db.ps1 -Database hera -File <backup.dump> -Live -App hera-wedding-portal
 ```
 
-After rebuilding the cluster with `up.ps1`, deploy the app and then restore the newest backup with `-Live`.
+After rebuilding the cluster with `up.ps1`, deploy the app and restore with `-Live`. Choose the newest backup from
+**before** the rebuild: one made after it, while the new database was still empty, would restore nothing.
