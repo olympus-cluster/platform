@@ -31,3 +31,30 @@ powershell -ExecutionPolicy Bypass -File scripts\verify.ps1  # check everything
 | http://traefik.localtest.me/dashboard/ | Ingress dashboard |
 
 Passwords are generated into `.env` (gitignored) on the first run. Template: [`.env.example`](.env.example).
+
+## Backups
+
+Databases live inside the cluster, so `down.ps1` and `kind delete cluster` erase them.
+**Take a backup first:**
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\backup-db.ps1 -Database hera
+```
+
+Backups go to `D:\backups\olympus\<database>`; the newest 30 are kept and results are written to `backup.log` there.
+`scripts\register-backup.ps1` schedules this daily at 21:00 for `hera`. Use `-Destination` with a synced folder to
+also survive losing this PC. The files are not encrypted, so choose a folder only you can read.
+
+Try a backup without touching live data (it goes into the database `hera_restore_test`):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\restore-db.ps1 -Database hera -File <backup.dump>
+```
+
+Replace the live data. The app stops for a moment, and the previous data is kept as `hera_before_<time>`:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\restore-db.ps1 -Database hera -File <backup.dump> -Live -App hera-wedding-portal
+```
+
+After rebuilding the cluster with `up.ps1`, deploy the app and then restore the newest backup with `-Live`.
