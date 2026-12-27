@@ -26,6 +26,11 @@ spec:
         login: true
         passwordSecret:
           name: hermes-db
+      - name: hera              # hera-wedding-portal
+        ensure: present
+        login: true
+        passwordSecret:
+          name: hera-db
   resources:
     requests: { cpu: 100m, memory: 256Mi }
     limits: { memory: 1Gi }

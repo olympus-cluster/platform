@@ -47,10 +47,14 @@ Check 'RustFS (S3) health' {
 }
 Check 'database hermes applied' { (kubectl -n data get database hermes -o jsonpath='{.status.applied}') -eq 'true' }
 
+Check 'database hera applied' { (kubectl -n data get database hera -o jsonpath='{.status.applied}') -eq 'true' }
+
 Write-Host "`n-- Apps"
 Check 'hermes.localtest.me (hermes-audiobooks-api)' {
     (curl.exe -s --max-time 10 http://hermes.localtest.me/actuator/health/readiness) -match '"status":"UP"'
 }
+
+Check 'hera.localtest.me (hera-wedding-portal)' { (HttpCode 'http://hera.localtest.me/readyz') -eq '200' }
 
 Write-Host "`n-- Web UIs (through Traefik)"
 Check 'hello.localtest.me (lesson 1, optional)' { (HttpCode 'http://hello.localtest.me') -in '200', '404' }

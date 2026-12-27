@@ -64,6 +64,12 @@ Set-Secret apps hermes-audiobooks-api @{
     S3_SECRET_KEY              = $cfg.S3_SECRET_KEY
 }
 
+# hera-wedding-portal
+Set-Secret data hera-db @{ username = 'hera'; password = $cfg.HERA_DB_PASSWORD } 'kubernetes.io/basic-auth'
+Set-Secret apps hera-wedding-portal @{
+    DATABASE_URL = "postgresql://hera:$($cfg.HERA_DB_PASSWORD)@pg-rw.data.svc:5432/hera"
+}
+
 # tools namespace - the admin UIs
 Set-Secret tools pgadmin @{ email = $cfg.PGADMIN_EMAIL; password = $cfg.PGADMIN_PASSWORD }
 Set-Secret tools mongo-express @{

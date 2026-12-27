@@ -1,0 +1,11 @@
+# Database "hera" owned by role "hera" (role declared under managed.roles in postgres.yaml).
+# Used by hera-wedding-portal.  Status: kubectl -n data get database hera
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: hera
+spec:
+  cluster:
+    name: pg
+  name: hera
+  owner: hera

@@ -9,3 +9,4 @@ resources:
   - redis.yaml
   - rustfs.yaml
   - hermes-database.yaml
+  - hera-database.yaml
